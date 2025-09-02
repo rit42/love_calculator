@@ -29,23 +29,29 @@
             <p class="mt-2 text-lg text-gray-600">Discover the spark between you and your partner!</p>
         </div>
 
-        <!-- Input Fields -->
-        <div class="space-y-4">
-            <div>
-                <label for="yourName" class="sr-only">Your Name</label>
-                <input type="text" id="yourName" placeholder="Your Name" class="w-full px-5 py-3 text-lg text-center bg-white/70 border-2 border-transparent rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-300 focus:border-rose-400 transition">
+        <!-- Input Fields with Swap Button -->
+        <div class="relative">
+            <div class="space-y-4">
+                <div>
+                    <label for="yourName" class="sr-only">Your Name</label>
+                    <input type="text" id="yourName" placeholder="Your Name" class="w-full px-5 py-3 text-lg text-center bg-white/70 border-2 border-transparent rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-300 focus:border-rose-400 transition">
+                </div>
+                <div>
+                    <label for="partnerName" class="sr-only">Partner's Name</label>
+                    <input type="text" id="partnerName" placeholder="Partner's Name" class="w-full px-5 py-3 text-lg text-center bg-white/70 border-2 border-transparent rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-300 focus:border-rose-400 transition">
+                </div>
             </div>
-            <div>
-                <label for="partnerName" class="sr-only">Partner's Name</label>
-                <input type="text" id="partnerName" placeholder="Partner's Name" class="w-full px-5 py-3 text-lg text-center bg-white/70 border-2 border-transparent rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-300 focus:border-rose-400 transition">
-            </div>
+            <!-- Swap Button -->
+            <button id="swapBtn" title="Swap Names" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-10 p-2 bg-white/80 rounded-full shadow-md text-rose-500 hover:bg-rose-100 hover:scale-110 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-rose-400">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-6 w-6"><path d="M8 3L4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg>
+            </button>
         </div>
 
         <!-- Calculate Button -->
         <div>
             <button id="calculateBtn" class="w-full px-6 py-4 text-xl font-bold text-white bg-rose-500 rounded-xl hover:bg-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-300 transform hover:scale-105 transition-all duration-300 shadow-lg">
                 Calculate
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-2 -mt-1 h-6 w-6"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-2 -mt-1 h-6 w-6"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
             </button>
         </div>
 
@@ -62,9 +68,17 @@
         const yourNameInput = document.getElementById('yourName');
         const partnerNameInput = document.getElementById('partnerName');
         const calculateBtn = document.getElementById('calculateBtn');
+        const swapBtn = document.getElementById('swapBtn');
         const resultDiv = document.getElementById('result');
         const scoreP = document.getElementById('score');
         const messageP = document.getElementById('message');
+
+        // Event listener for swapping names
+        swapBtn.addEventListener('click', () => {
+            const tempName = yourNameInput.value;
+            yourNameInput.value = partnerNameInput.value;
+            partnerNameInput.value = tempName;
+        });
 
         calculateBtn.addEventListener('click', () => {
             const name1 = yourNameInput.value.trim();
@@ -78,16 +92,14 @@
                 return;
             }
 
-            // New calculation algorithm based on your concept
+            // The calculation algorithm
             const combined = (name1 + 'loves' + name2).toLowerCase().replace(/\s/g, '');
             
-            // 1. Count character occurrences
             const counts = {};
             for (const char of combined) {
                 counts[char] = (counts[char] || 0) + 1;
             }
 
-            // 2. Create the initial number string from the counts
             let initialNumberStr = '';
             const processedChars = new Set();
             for (const char of combined) {
@@ -97,7 +109,6 @@
                 }
             }
             
-            // 3. Reduce the number string until it has 2 or fewer digits
             let currentNumberStr = initialNumberStr;
             while (currentNumberStr.length > 2) {
                 let nextNumberStr = '';
@@ -134,7 +145,7 @@
                 message = "Maybe you're better off as friends. 😊";
             }
 
-            // Display the result with an animation
+            // Display the result
             scoreP.textContent = `${score}%`;
             messageP.textContent = message;
             resultDiv.classList.remove('opacity-0', 'scale-95');
@@ -143,3 +154,4 @@
     </script>
 </body>
 </html>
+
