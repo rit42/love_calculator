@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-image: linear-gradient(to top, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+        }
+        .pacifico-regular {
+            font-family: 'Pacifico', cursive;
+        }
+        #result {
+            transition: opacity 0.5s ease-in-out, transform 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-md p-8 space-y-8 bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl text-center">
+        
+        <!-- Header Section -->
+        <div>
+            <h1 class="text-5xl font-bold text-rose-500 pacifico-regular">Love Calculator</h1>
+            <p class="mt-2 text-lg text-gray-600">Discover the spark between you and your partner!</p>
+        </div>
+
+        <!-- Input Fields -->
+        <div class="space-y-4">
+            <div>
+                <label for="yourName" class="sr-only">Your Name</label>
+                <input type="text" id="yourName" placeholder="Your Name" class="w-full px-5 py-3 text-lg text-center bg-white/70 border-2 border-transparent rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-300 focus:border-rose-400 transition">
+            </div>
+            <div>
+                <label for="partnerName" class="sr-only">Partner's Name</label>
+                <input type="text" id="partnerName" placeholder="Partner's Name" class="w-full px-5 py-3 text-lg text-center bg-white/70 border-2 border-transparent rounded-xl focus:outline-none focus:ring-4 focus:ring-rose-300 focus:border-rose-400 transition">
+            </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <div>
+            <button id="calculateBtn" class="w-full px-6 py-4 text-xl font-bold text-white bg-rose-500 rounded-xl hover:bg-rose-600 focus:outline-none focus:ring-4 focus:ring-rose-300 transform hover:scale-105 transition-all duration-300 shadow-lg">
+                Calculate
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="inline-block ml-2 -mt-1 h-6 w-6"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path></svg>
+            </button>
+        </div>
+
+        <!-- Result Display Area -->
+        <div id="result" class="opacity-0 transform scale-95 pt-4">
+            <p class="text-2xl text-gray-700">Your compatibility is...</p>
+            <p id="score" class="text-7xl font-bold text-rose-500 my-2">0%</p>
+            <p id="message" class="text-lg text-gray-600 font-medium"></p>
+        </div>
+
+    </div>
+
+    <script>
+        const yourNameInput = document.getElementById('yourName');
+        const partnerNameInput = document.getElementById('partnerName');
+        const calculateBtn = document.getElementById('calculateBtn');
+        const resultDiv = document.getElementById('result');
+        const scoreP = document.getElementById('score');
+        const messageP = document.getElementById('message');
+
+        calculateBtn.addEventListener('click', () => {
+            const name1 = yourNameInput.value.trim();
+            const name2 = partnerNameInput.value.trim();
+
+            // Basic validation
+            if (name1 === '' || name2 === '') {
+                messageP.textContent = "Please enter both names!";
+                scoreP.textContent = "Oops!";
+                resultDiv.classList.remove('opacity-0', 'scale-95');
+                return;
+            }
+
+            // New calculation algorithm based on your concept
+            const combined = (name1 + 'loves' + name2).toLowerCase().replace(/\s/g, '');
+            
+            // 1. Count character occurrences
+            const counts = {};
+            for (const char of combined) {
+                counts[char] = (counts[char] || 0) + 1;
+            }
+
+            // 2. Create the initial number string from the counts
+            let initialNumberStr = '';
+            const processedChars = new Set();
+            for (const char of combined) {
+                if (!processedChars.has(char)) {
+                    initialNumberStr += counts[char];
+                    processedChars.add(char);
+                }
+            }
+            
+            // 3. Reduce the number string until it has 2 or fewer digits
+            let currentNumberStr = initialNumberStr;
+            while (currentNumberStr.length > 2) {
+                let nextNumberStr = '';
+                let left = 0;
+                let right = currentNumberStr.length - 1;
+
+                while (left < right) {
+                    const sum = parseInt(currentNumberStr[left]) + parseInt(currentNumberStr[right]);
+                    nextNumberStr += sum;
+                    left++;
+                    right--;
+                }
+
+                if (left === right) {
+                    nextNumberStr += currentNumberStr[left];
+                }
+
+                currentNumberStr = nextNumberStr;
+            }
+
+            const score = parseInt(currentNumberStr);
+
+            // Determine the message based on the score
+            let message = '';
+            if (score > 90) {
+                message = "A match made in heaven! ✨";
+            } else if (score > 75) {
+                message = "You two are incredibly compatible! ❤️";
+            } else if (score > 50) {
+                message = "There's a definite spark. Give it a shot! 😉";
+            } else if (score > 30) {
+                message = "An interesting pairing... could be fun!";
+            } else {
+                message = "Maybe you're better off as friends. 😊";
+            }
+
+            // Display the result with an animation
+            scoreP.textContent = `${score}%`;
+            messageP.textContent = message;
+            resultDiv.classList.remove('opacity-0', 'scale-95');
+        });
+
+    </script>
+</body>
+</html>
+
